@@ -129,6 +129,11 @@ def validate_config(config: dict) -> dict:
                 f"is {arm_idx}; pick one arm."
             )
 
+    # exclude — optional repositories kept out of the galaxy entirely
+    excluded = config.get("exclude") or []
+    if not isinstance(excluded, list) or not all(isinstance(name, str) and name.strip() for name in excluded):
+        raise ConfigError("'exclude' must be a list of repository names, such as [vendor/font-dump].")
+
     # theme — optional, validate hex codes
     user_theme = config.get("theme", {})
     if not isinstance(user_theme, dict):
@@ -159,6 +164,12 @@ def validate_config(config: dict) -> dict:
         "light": palettes.get("light", PALETTES[0]),
         "overrides": overrides,
     }
+
+    # font — which committed atlas family drawn text uses
+    family = config.get("font", "spectral")
+    if not isinstance(family, str) or family not in ("spectral", "jetbrains-mono"):
+        raise ConfigError(f"'font' must be 'spectral' or 'jetbrains-mono', got {family!r}.")
+    config["font"] = family
 
     # motion — optional flag
     motion = config.get("motion", True)

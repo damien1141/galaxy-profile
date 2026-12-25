@@ -9,8 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-PALETTES = ("deep-sky", "cyanotype")
+PALETTES = ("deep-sky", "cyanotype", "essence")
 MODES = ("dark", "light")
+
+# palettes that draw no background: their colours are chosen to read on any page, so one image
+# serves GitHub's light and dark themes alike
+TRANSPARENT_PALETTES = frozenset({"essence"})
 
 
 def mix(a: str, b: str, t: float) -> str:
@@ -36,6 +40,7 @@ class Theme:
     glow: float                            # bloom strength around bright particles
     ramp: tuple[str, ...]                  # the eight steps of the language band
     chip: tuple[str, float]                # backdrop behind a star's name: colour, opacity
+    transparent: bool = False              # no background rect is drawn; the page shows through
 
     @property
     def dark(self) -> bool:
@@ -54,8 +59,22 @@ def _ink_ramp(ink: str, bg: str) -> tuple[str, ...]:
     return tuple(mix(ink, bg, a) for a in (1, 0.8, 0.64, 0.5, 0.4, 0.32, 0.26, 0.2))
 
 
+def _transparent() -> Theme:
+    """The essence palette: nothing is drawn behind the plate, so every colour has to read on
+    GitHub's light and dark pages alike. The same theme serves both modes; plates draw it as
+    their dark mode does, with the page standing in for the sky."""
+    return Theme(palette="essence", mode="dark", bg="", ink="#67717e", transparent=True,
+                 mute="#8b94a1", faint="#59636f", now="#ef8f3f", year="#6f9ae0", dorm="#a5623d",
+                 haze="#8494b3", dust=(("#7d92c0", 0.5), ("#c8b48e", 0.32), ("#d08a55", 0.18)),
+                 glow=0.9, ramp=("#4a6cc4", "#4f86c9", "#4f97ac", "#639d64",
+                                 "#bfa03c", "#cf8440", "#bb6234", "#96482c"),
+                 chip=("#f2f5f8", 0.6))
+
+
 def _base(palette: str, mode: str, bg: str = "", ink: str = "") -> Theme:
     """The palette in one mode. bg and ink, when given, replace the palette's own before anything is derived."""
+    if palette in TRANSPARENT_PALETTES:
+        return _transparent()
     dark = mode == "dark"
     own_bg, own_ink = {
         ("deep-sky", True): ("#0b1020", "#eef1f6"), ("deep-sky", False): ("#f6f7f9", "#151a24"),

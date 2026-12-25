@@ -6,6 +6,8 @@ import math
 import re
 from xml.sax.saxutils import escape as _xml_escape
 
+from generator.themes import mix
+
 # characters XML 1.0 cannot carry; tabs and line breaks become a space
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 _BREAKS = re.compile(r"[\t\r\n]+")
@@ -94,12 +96,22 @@ def spike_half(stars: int) -> float:
     return 7 + 8.5 * mag(stars)
 
 
+def hot_core(theme, colour: str) -> str:
+    """The brightest point at a star's centre.
+
+    White where a dark sky sits behind it; on a transparent plate only a lightened version of
+    the star's own colour, so no core vanishes into a white page."""
+    if theme.transparent:
+        return mix(colour, "#ffffff", 0.4)
+    return "#ffffff" if theme.dark else colour
+
+
 def star_defs(theme) -> str:
     """The gradients star() refers to. One set per SVG."""
     out = []
     strength = 1.0 if theme.dark else 0.5
     for key, colour in (("n", theme.now), ("y", theme.year)):
-        hot = "#ffffff" if theme.dark else colour
+        hot = hot_core(theme, colour)
         out.append(
             f'<radialGradient id="h{key}"><stop offset="0" stop-color="{colour}" stop-opacity="{num(.7 * strength, 2)}"/>'
             f'<stop offset=".16" stop-color="{colour}" stop-opacity="{num(.36 * strength, 2)}"/>'
@@ -159,7 +171,7 @@ def comet(path_id: str, theme, motion, cycle: float, start: float, tail: float =
     """
     if not motion.enabled:
         return ""
-    head = "#ffffff" if theme.dark else theme.now
+    head = hot_core(theme, theme.now)
     layers = (  # dash length, how far behind the head the dash starts, width, colour, peak opacity
         (tail, tail, 1.6, theme.now, .55),
         (tail * .45, tail * .45, 2.6, theme.now, .5),
@@ -187,8 +199,9 @@ def frame(theme, width: int, height: int, body: str, title: str, desc: str, defs
     css = motion.css() if motion is not None else ""
     if css:
         defs += f"<style>{css}</style>"
+    background = "" if not theme.bg else f'<rect width="{width}" height="{height}" rx="10" fill="{theme.bg}"/>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
             f'height="{height}" role="img" aria-labelledby="t d">'
             f'<title id="t">{esc(title)}</title><desc id="d">{esc(desc)}</desc>'
             + (f"<defs>{defs}</defs>" if defs else "")
-            + f'<rect width="{width}" height="{height}" rx="10" fill="{theme.bg}"/>{body}</svg>')
+            + background + body + "</svg>")

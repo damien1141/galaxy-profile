@@ -19,7 +19,8 @@ import random
 
 from generator.model import recency
 from generator.motion import Motion
-from generator.svg import PARTICLE_GROUP, clean, dots, dots_d, frame, num, spike_half, star, star_defs
+from generator.svg import (PARTICLE_GROUP, clean, dots, dots_d, frame, hot_core, num, spike_half,
+                           star, star_defs)
 from generator.typeset import Typesetter, covers, font, measure, wrap
 
 PHI = math.pi / 3                 # tile step along an arm
@@ -515,7 +516,7 @@ def _compose(model, profile: dict, theme, mobile: bool, motion: bool, seed: str,
                         "100%{transform:scale(1)}}")
     mo.define("arrive", f".arrive{{animation:arrive 1.2s ease-out {num(T_IN + 0.1, 2)}s both}}"
                         "@keyframes arrive{from{opacity:0}}")
-    hot = "#ffffff" if theme.dark else theme.haze
+    hot = hot_core(theme, theme.haze)
     k = (0.9, 0.42, 0.09) if theme.dark else (0.4, 0.2, 0.06)
     defs = [
         star_defs(theme),
@@ -573,10 +574,11 @@ def _compose(model, profile: dict, theme, mobile: bool, motion: bool, seed: str,
         labels.append(f'<g{mo.cls("soft", delay=when[name] + 0.35)}>'
                       f'<rect x="{num(box[0])}" y="{num(box[1])}" width="{num(box[2])}" height="{num(box[3])}" rx="8" '
                       f'fill="{theme.chip[0]}" fill-opacity="{theme.chip[1]}" filter="url(#lb)"/>'
-                      f'{ts.line(x, baseline, label_text(written[name], geo), size, theme.ink, LABEL_STYLE, anchor, halo=(theme.bg, 2.4, 0.55))}</g>')
+                      f'{ts.line(x, baseline, label_text(written[name], geo), size, theme.ink, LABEL_STYLE, anchor, halo=((theme.bg, 2.4, 0.55) if theme.bg else None))}</g>')
     # arm names go under the stars and their names, as in a chart where the grid is drawn first
     if arm_names:
-        curved = "".join(ts.on_curve(points, name, size, theme.mute, "italic", halo=(theme.bg, 3.5, 1))
+        curved = "".join(ts.on_curve(points, name, size, theme.mute, "italic",
+                                     halo=((theme.bg, 3.5, 1) if theme.bg else None))
                          for name, points in arm_names)
         body.insert(names_at, f'<g{mo.cls("soft", delay=T_IN + 2.2)}>{curved}</g>')
     body += labels

@@ -22,7 +22,27 @@ from generator.svg import clean, esc, num
 
 FONTS = Path(__file__).resolve().parent / "fonts"
 STYLES = ("light", "regular", "medium", "italic")
-FALLBACK_FAMILY = "Georgia, 'Times New Roman', serif"
+
+# the committed atlas families tools/build_font_atlas.py writes; set_family() switches between them,
+# and each brings its own fallback stack for characters no atlas covers
+_FAMILIES = {
+    "spectral": "Georgia, 'Times New Roman', serif",
+    "jetbrains-mono": "'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Consolas, monospace",
+}
+_FAMILY = "spectral"
+FALLBACK_FAMILY = _FAMILIES[_FAMILY]
+
+
+def set_family(name: str) -> None:
+    """Point the typesetter at another committed atlas family."""
+    global _FAMILY, FALLBACK_FAMILY
+    if name not in _FAMILIES:
+        raise ValueError(f"unknown font family '{name}' (expected one of {', '.join(_FAMILIES)})")
+    _FAMILY = name
+    FALLBACK_FAMILY = _FAMILIES[name]
+    font.cache_clear()
+
+
 ELLIPSIS = "…"
 CUT_FILL = 2 / 3          # a cut line shorter than this share of the width is filled through the next word
 
@@ -38,7 +58,7 @@ def font(style: str) -> dict:
     """The atlas for one style, with the average advance used to estimate uncovered text."""
     if style not in STYLES:
         raise ValueError(f"unknown text style '{style}'")
-    atlas = json.loads((FONTS / f"spectral-{style}.json").read_text(encoding="utf-8"))
+    atlas = json.loads((FONTS / f"{_FAMILY}-{style}.json").read_text(encoding="utf-8"))
     lower = [atlas["glyphs"][c][0] for c in "abcdefghijklmnopqrstuvwxyz"]
     atlas["avg"] = sum(lower) / len(lower)
     return atlas

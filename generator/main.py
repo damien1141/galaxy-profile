@@ -12,7 +12,7 @@ from pathlib import Path
 import requests
 import yaml
 
-from generator import build, data, model
+from generator import build, data, model, typeset
 from generator.config import ConfigError, full_key, validate_config
 
 logger = logging.getLogger(__name__)
@@ -34,6 +34,7 @@ def run(config_path, out_dir, demo: bool, token: str, today: date, http=requests
     except (yaml.YAMLError, UnicodeDecodeError) as error:
         raise ConfigError(f"the config file could not be read as YAML: {error}") from error
     config = validate_config(raw)
+    typeset.set_family(config["font"])
 
     if demo:
         snap = data.load_demo()

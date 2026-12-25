@@ -130,6 +130,18 @@ def test_featured_repository_of_another_owner_is_shown():
     assert names == ["difference", "engine"]
 
 
+def test_excluded_repositories_never_become_stars():
+    snap = snapshot([make("engine", 5), make("vendor-fonts", 1)])
+    shown = visible_repos(snap, {"projects": [], "exclude": ["vendor-fonts"]})
+    assert [r.name for r in shown] == ["engine"]
+
+
+def test_excluded_accepts_a_full_owner_path_and_leaves_others_alone():
+    snap = snapshot([make("engine", 5), make("fonts", 1, owner="huawei")])
+    shown = visible_repos(snap, {"projects": [], "exclude": ["huawei/fonts"]})
+    assert [r.name for r in shown] == ["engine"]
+
+
 # ── recency ──────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("days, state", [(0, "now"), (30, "now"), (31, "year"), (365, "year"), (366, "dorm")])

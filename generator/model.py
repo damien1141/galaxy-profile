@@ -38,14 +38,18 @@ def _featured_keys(config: dict, login: str) -> set:
 def visible_repos(snap: Snapshot, config: dict, limit: int = STAR_LIMIT) -> list:
     """The repositories that become stars, featured ones first.
 
-    Forks are left out unless the user features one, and so is the profile
-    repository: the workflow that regenerates these images keeps it "active".
+    Forks are left out unless the user features one, so is the profile
+    repository — the workflow that regenerates these images keeps it "active"
+    — and anything the config lists under `exclude`: work that is not theirs,
+    like a vendor's font dump.
     """
     login = snap.login.lower()
     wanted = _featured_keys(config, login)
+    excluded = {full_key(name, login) for name in config.get("exclude") or ()}
     repos = [r for r in snap.repos
              if (not r.is_fork or r.key in wanted)
-             and not (r.owner.lower() == login and r.name.lower() == login)]
+             and not (r.owner.lower() == login and r.name.lower() == login)
+             and r.key not in excluded]
     repos.sort(key=lambda r: (r.key not in wanted, -r.stars, -r.pushed.toordinal(), r.key))
     return repos[:limit]
 

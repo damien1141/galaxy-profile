@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 
 from generator.motion import Motion
-from generator.svg import clean, frame, num
+from generator.svg import clean, frame, hot_core, num
 from generator.typeset import ELLIPSIS, Typesetter, measure, wrap
 
 HEADING = "Languages across public repositories, by bytes of code"
@@ -189,7 +189,7 @@ def _compose(shares: list, arms: list, theme, mobile: bool, motion: bool, list_l
         mo.define("edge", f".edge{{animation:edge {SWEEP}s linear {SWEEP_STARTS}s both}}@keyframes edge{{"
                           f"0%{{transform:translateX({num(x0)}px);opacity:0}}3%{{opacity:1}}{stops}96%{{opacity:1}}"
                           f"100%{{transform:translateX({num(edge[-1][1])}px);opacity:0}}}}")
-        head = "#ffffff" if theme.dark else theme.now
+        head = hot_core(theme, theme.now)
         body.append(mo.only(
             f'<g{mo.cls("edge", only=True)} stroke-linecap="round">'
             f'<path d="M0 {BAND_Y - 5}V{BAND_Y + BAND_H + 5}" stroke="{theme.now}" stroke-width="9" stroke-opacity=".22"/>'

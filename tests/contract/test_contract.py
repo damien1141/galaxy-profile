@@ -14,7 +14,7 @@ from generator import build
 from generator.config import validate_config
 from generator.data import load_demo
 from generator.plates import VARIANTS
-from generator.themes import PALETTES, get_theme
+from generator.themes import PALETTES, TRANSPARENT_PALETTES, get_theme
 from tests.contract import rules
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -34,8 +34,10 @@ def demo_config():
         return validate_config(yaml.safe_load(handle))
 
 
+# A transparent palette draws one image whatever the mode, so its -light variants are not cases.
 CASES = [(stem, palette, suffix, mode, mobile)
-         for stem in build.RENDERERS for palette in PALETTES for suffix, mode, mobile in VARIANTS]
+         for stem in build.RENDERERS for palette in PALETTES for suffix, mode, mobile in VARIANTS
+         if not (palette in TRANSPARENT_PALETTES and suffix.endswith("-light"))]
 
 
 def render(stem, palette, mode, mobile, motion=True, config=None, snap=None):

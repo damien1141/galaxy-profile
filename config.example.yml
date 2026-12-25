@@ -70,6 +70,8 @@ projects:
 # Theme: one palette for GitHub's dark theme and one for its light theme.
 #   deep-sky   — a night sky, with stars in their real colours
 #   cyanotype  — Prussian blue and paper white, with one warm accent
+#   essence    — no background at all: every colour is tuned to read on both of GitHub's themes,
+#                so the same image serves light and dark pages; set it for both keys
 theme:
   dark: "deep-sky"
   light: "deep-sky"
@@ -83,6 +85,10 @@ theme:
   # synapse_cyan: "#00d4ff"    # Active stars, first dust colour
   # dendrite_violet: "#a78bfa" # Second dust colour
   # axon_amber: "#ffb020"      # Dormant stars, third dust colour
+
+# Font for the drawn text: "spectral" (default) or "jetbrains-mono".
+# Both atlas families are committed; `make fonts` rebuilds them from assets/fonts/.
+font: spectral
 
 # Motion: set to false for still images.
 # Visitors whose system asks for reduced motion always get still images.

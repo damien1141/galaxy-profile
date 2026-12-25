@@ -4,9 +4,9 @@ Development tool: needs fonttools and uharfbuzz (requirements-dev.txt). The
 generator itself only reads the JSON files this writes, so producing SVGs
 never needs a font library.
 
-    python tools/build_font_atlas.py
+    python tools/build_font_atlas.py [family ...]      # default: every family
 
-Each atlas is one style of Spectral:
+Each atlas is one style of one family:
 
     {"family", "style", "upm", "ascent", "descent",
      "glyphs": {char: [advance, d]}, "kern": {"AV": delta}}
@@ -16,9 +16,9 @@ SVG (baseline at y=0, ascenders negative), written in relative commands
 (tools/pathdata.py), which takes a quarter less room. Kerning comes from HarfBuzz: the
 difference between a pair's shaped advance and the sum of its two advances.
 
-Spectral has no Greek lowercase, which the featured-projects plate uses for
-its α, β, γ designations. Those come from a subset of Noto Serif Italic and
-go into the italic atlas only.
+The featured-projects plate labels its stars α, β, γ with Greek lowercase, so
+every italic atlas carries it. Spectral has none of its own; it is borrowed
+from a subset of Noto Serif Italic. JetBrains Mono covers Greek itself.
 """
 
 from __future__ import annotations
@@ -37,13 +37,23 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "assets" / "fonts"
 OUT = ROOT / "generator" / "fonts"
 
-STYLES = {
-    "light": "Spectral-Light.ttf",
-    "regular": "Spectral-Regular.ttf",
-    "medium": "Spectral-Medium.ttf",
-    "italic": "Spectral-Italic.ttf",
+# One entry per committed atlas family: the name written into each JSON, the four style
+# sources under assets/fonts/, and where the Greek lowercase comes from for the italic
+# atlas (None means the style font carries Greek itself).
+FAMILIES = {
+    "spectral": {
+        "name": "Spectral",
+        "styles": {"light": "Spectral-Light.ttf", "regular": "Spectral-Regular.ttf",
+                   "medium": "Spectral-Medium.ttf", "italic": "Spectral-Italic.ttf"},
+        "greek_donor": "NotoSerif-Italic-greek.ttf",
+    },
+    "jetbrains-mono": {
+        "name": "JetBrains Mono",
+        "styles": {"light": "JetBrainsMonoNerdFont-Light.ttf", "regular": "JetBrainsMonoNerdFont-Regular.ttf",
+                   "medium": "JetBrainsMonoNerdFont-Medium.ttf", "italic": "JetBrainsMonoNerdFont-Italic.ttf"},
+        "greek_donor": None,
+    },
 }
-GREEK_DONOR = "NotoSerif-Italic-greek.ttf"
 
 COVERAGE = (
     list(range(0x20, 0x7F))            # Basic Latin
@@ -91,15 +101,18 @@ def _kerning(path: Path, glyphs: dict[str, list]) -> dict[str, int]:
     return kern
 
 
-def build(style: str) -> dict:
-    path = SOURCES / STYLES[style]
+def build(family: str, style: str) -> dict:
+    spec = FAMILIES[family]
+    path = SOURCES / spec["styles"][style]
     font = TTFont(path)
     glyphs = _outlines(font, COVERAGE)
     if style == "italic":
-        glyphs.update(_outlines(TTFont(SOURCES / GREEK_DONOR), GREEK))
+        donor = spec["greek_donor"]
+        source = SOURCES / donor if donor else path      # a family with no donor takes Greek from itself
+        glyphs.update(_outlines(TTFont(source), GREEK))
     hhea = font["hhea"]
     return {
-        "family": "Spectral",
+        "family": spec["name"],
         "style": style,
         "upm": font["head"].unitsPerEm,
         "ascent": hhea.ascent,
@@ -109,17 +122,21 @@ def build(style: str) -> dict:
     }
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    for style in STYLES:
-        atlas = build(style)
-        target = OUT / f"spectral-{style}.json"
-        target.write_text(
-            json.dumps(atlas, ensure_ascii=False, separators=(",", ":"), sort_keys=True),
-            encoding="utf-8",
-        )
-        print(f"{target.name}: {len(atlas['glyphs'])} glyphs, {len(atlas['kern'])} kern pairs, "
-              f"{target.stat().st_size // 1024} KB")
+def main(argv: list | None = None) -> None:
+    families = argv or list(FAMILIES)
+    for family in families:
+        if family not in FAMILIES:
+            raise SystemExit(f"unknown family '{family}' (expected one of {', '.join(FAMILIES)})")
+        OUT.mkdir(parents=True, exist_ok=True)
+        for style in FAMILIES[family]["styles"]:
+            atlas = build(family, style)
+            target = OUT / f"{family}-{style}.json"
+            target.write_text(
+                json.dumps(atlas, ensure_ascii=False, separators=(",", ":"), sort_keys=True),
+                encoding="utf-8",
+            )
+            print(f"{target.name}: {len(atlas['glyphs'])} glyphs, {len(atlas['kern'])} kern pairs, "
+                  f"{target.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

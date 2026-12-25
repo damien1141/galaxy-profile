@@ -27,11 +27,18 @@ RENDERERS = {
 
 
 def render_all(config: dict, snap) -> dict:
-    """{file name: SVG} for each plate in dark, light, mobile and mobile-light."""
+    """{file name: SVG} for each plate in dark, light, mobile and mobile-light.
+
+    A transparent palette draws the same image whatever the mode, so when both configured
+    palettes are transparent the -light twins are left out: two files per plate, not four."""
     themes = config["themes"]
+    dark_theme = get_theme(themes["dark"], "dark", themes["overrides"])
+    light_theme = get_theme(themes["light"], "light", themes["overrides"])
+    collapse = dark_theme.transparent and dark_theme == light_theme
+    variants = [v for v in VARIANTS if not (collapse and v[0].endswith("-light"))]
     files = {}
     for stem, render in RENDERERS.items():
-        for suffix, mode, mobile in VARIANTS:
+        for suffix, mode, mobile in variants:
             theme = get_theme(themes[mode], mode, themes["overrides"])
             files[f"{stem}{suffix}.svg"] = render(snap, config, theme, mobile, config["motion"])
     return files

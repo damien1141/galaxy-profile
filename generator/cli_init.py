@@ -25,6 +25,7 @@ PROFILE_EXTRAS = ("bio", "company", "location", "philosophy")
 PALETTE_NOTES = {
     "deep-sky": "deep-sky: a night sky, stars in their real colours",
     "cyanotype": "cyanotype: Prussian blue and paper white, one warm accent",
+    "essence": "essence: no background at all; reads on GitHub's light and dark themes alike",
 }
 METRIC_NAMES = {"commits": "Commits", "stars": "Stars", "prs": "PRs", "issues": "Issues", "repos": "Repos"}
 
