@@ -39,7 +39,7 @@ def render(snap, config: dict, theme, mobile: bool = False, motion: bool = True)
 
     step = 26 if mobile else 30
     body: list = []
-    state = {"y": 38.0 if mobile else 44.0, "delay": 0.35}
+    state = {"y": 26.0 if mobile else 30.0, "delay": 0.35}
 
     def emit(markup: str) -> None:
         body.append(f'<g{mo.cls("soft", delay=state["delay"])}>{markup}</g>')
@@ -102,5 +102,5 @@ def render(snap, config: dict, theme, mobile: bool = False, motion: bool = True)
         desc += ", the largest of them written as bars: " + ", ".join(top)
     if series:
         desc += f". {series[2]} contributions in the last year."
-    height = int(state["y"] + step * 0.55)
+    height = int(state["y"] + 9)          # the cursor's box bottom plus a breath
     return frame(theme, width, height, "".join(body), "Boot log", desc, ts.defs(), mo)
