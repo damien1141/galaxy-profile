@@ -21,7 +21,7 @@ from generator.model import recency
 from generator.motion import Motion
 from generator.svg import (PARTICLE_GROUP, clean, dots, dots_d, frame, hot_core, num, spike_half,
                            star, star_defs)
-from generator.typeset import Typesetter, covers, font, measure, wrap
+from generator.typeset import Typesetter, covers, font, measure, split_line, wrap
 
 PHI = math.pi / 3                 # tile step along an arm
 R0 = 20.0                         # radius where the spiral starts
@@ -397,8 +397,9 @@ def _identity(profile: dict, theme, geo: Geometry, ts: Typesetter) -> tuple:
     lines = [(left, y, (wrap(name, size, "light", room, max_lines=1) or [""])[0], size, theme.ink, "light")]
     tagline = str(profile.get("tagline") or "")
     tag_size = 17 if mobile else 20
+    tag_text = (wrap(tagline, tag_size, "italic", room, max_lines=1) or [""])[0]
     lines.append((left + (0 if mobile else 1), y + (26 if mobile else 32),
-                  (wrap(tagline, tag_size, "italic", room, max_lines=1) or [""])[0], tag_size, theme.mute, "italic"))
+                  tag_text, tag_size, theme.mute, "italic"))
     if not mobile:
         for index, line in enumerate(wrap(str(profile.get("philosophy") or ""), 14.5, "italic", min(room, 320),
                                           balance=True)):
@@ -406,8 +407,14 @@ def _identity(profile: dict, theme, geo: Geometry, ts: Typesetter) -> tuple:
     lines = [line for line in lines if line[2]]
     boxes = [(x, base - text_size * 0.85, measure(text, text_size, style), text_size * 1.15)
              for x, base, text, text_size, _fill, style in lines]
-    return "".join(ts.line(x, base, text, text_size, fill, style)
-                   for x, base, text, text_size, fill, style in lines), boxes
+    parts = []
+    for index, (x, base, text, text_size, fill, style) in enumerate(lines):
+        if index == 1 and text == tag_text and ">" in text:
+            # the tagline's operator keeps the colour of the stars pushed this month
+            parts.append(split_line(ts, x, base, text, text_size, fill, style, ">", theme.now))
+        else:
+            parts.append(ts.line(x, base, text, text_size, fill, style))
+    return "".join(parts), boxes
 
 
 def _sky(geo: Geometry, theme, rng, motion) -> str:

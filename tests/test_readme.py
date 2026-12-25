@@ -78,7 +78,7 @@ def test_every_image_the_profile_readme_points_at_is_one_the_generator_writes():
 def test_every_picture_describes_its_plate_for_who_cannot_see_it():
     text = (ROOT / "README.profile.md").read_text(encoding="utf-8")
     alts = re.findall(r'<img src="\./assets/generated/[^"]+" width="850" alt="([^"]+)"', text)
-    assert len(alts) == 4 and len(set(alts)) == 4 and all(len(alt) > 12 for alt in alts)
+    assert len(alts) == len(build.RENDERERS) and len(set(alts)) == len(alts) and all(len(alt) > 12 for alt in alts)
 
 
 # ── README.md and what ships with it ─────────────────────────────────────────

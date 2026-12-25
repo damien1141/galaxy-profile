@@ -8,7 +8,7 @@ it, so a new plate gets the whole contract battery by being listed here.
 from __future__ import annotations
 
 from generator import model
-from generator.plates import VARIANTS, contributions, featured, galaxy, languages
+from generator.plates import VARIANTS, contributions, featured, galaxy, languages, terminal
 from generator.themes import get_theme
 
 RENDERERS = {
@@ -23,6 +23,8 @@ RENDERERS = {
                          config["galaxy_arms"], theme, mobile, motion),
     "projects-constellation": lambda snap, config, theme, mobile, motion:
         featured.render(model.featured(snap, config), theme, mobile, motion),
+    "terminal": lambda snap, config, theme, mobile, motion:
+        terminal.render(snap, config, theme, mobile, motion),
 }
 
 

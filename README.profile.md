@@ -52,6 +52,17 @@
 
 <br/>
 
+<div align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="./assets/generated/terminal-mobile-light.svg">
+    <source media="(max-width: 600px)" srcset="./assets/generated/terminal-mobile.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/generated/terminal-light.svg">
+    <img src="./assets/generated/terminal.svg" width="850" alt="My public repositories printed as a shell boot log, with my top languages drawn as bars">
+  </picture>
+</div>
+
+<br/>
+
 <details>
 <summary><strong>More about me</strong></summary>
 

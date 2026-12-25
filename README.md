@@ -51,6 +51,17 @@ Nothing in the galaxy is there for decoration except the dust. Two profiles give
   </picture>
 </div>
 
+<br/>
+
+<div align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="./assets/generated/terminal-mobile-light.svg">
+    <source media="(max-width: 600px)" srcset="./assets/generated/terminal-mobile.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/generated/terminal-light.svg">
+    <img src="./assets/generated/terminal.svg" width="850" alt="My public repositories printed as a shell boot log, with my top languages drawn as bars">
+  </picture>
+</div>
+
 These are generated from sample data (`python -m generator.main --demo`).
 
 ## How to read the galaxy
@@ -224,13 +235,13 @@ Each image is one module in `generator/plates/`: a pure function of its data, a 
 
 ```
 generator/
-├── main.py         # Command line: config in, sixteen SVG files out
+├── main.py         # Command line: config in, twenty SVG files out
 ├── cli_init.py     # The `init` wizard
 ├── config.py       # Config validation and defaults
 ├── data.py         # GitHub GraphQL and REST, and the sample data: one snapshot of a profile
 ├── model.py        # What each image shows: arms and stars, weekly series, language shares, featured projects
 ├── build.py        # Every image in every variant
-├── themes.py       # The two palettes, dark and light
+├── themes.py       # The palettes: two painted skies and one transparent
 ├── typeset.py      # Text as glyph outlines: measure, set on a line, set along a curve
 ├── svg.py          # Shared pieces: particles, the repository star, the travelling light, the frame
 ├── motion.py       # The motion switch and the animation catalogue
@@ -239,9 +250,10 @@ generator/
     ├── galaxy.py         # The galaxy header
     ├── contributions.py  # The contribution light curve
     ├── languages.py      # The language band and the declared stack
-    └── featured.py       # Featured projects
+    ├── featured.py       # Featured projects
+    └── terminal.py       # The profile printed as a shell boot log
 ```
 
 ## Credits
 
-Type is [Spectral](https://github.com/productiontype/Spectral) by Production Type, with Greek letters from [Noto Serif](https://github.com/notofonts/noto-fonts), both under the SIL Open Font License (see `assets/fonts/`).
+Type is [Spectral](https://github.com/productiontype/Spectral) by Production Type, with Greek letters from [Noto Serif](https://github.com/notofonts/noto-fonts), both under the SIL Open Font License (see `assets/fonts/`). The monospace family used when a config asks for it is [JetBrains Mono](https://github.com/JetBrains-JetBrainsMono/JetBrainsMono) as patched by Nerd Fonts, also OFL 1.1.

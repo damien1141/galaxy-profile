@@ -37,6 +37,6 @@ def test_a_config_written_for_version_one_still_validates_and_draws_everything()
     config = validate_config(raw)
     assert config["themes"] == {"dark": "deep-sky", "light": "deep-sky", "overrides": {}}
     files = build.render_all(config, load_demo())
-    assert len(files) == 16
+    assert len(files) == 4 * len(build.RENDERERS)
     for svg in files.values():
         ET.fromstring(svg)

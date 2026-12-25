@@ -27,7 +27,8 @@ def test_every_plate_comes_in_four_variants(config):
 
 
 def test_the_four_plates_of_the_readme_in_its_order():
-    assert list(build.RENDERERS) == ["galaxy-header", "stats-card", "tech-stack", "projects-constellation"]
+    assert list(build.RENDERERS) == ["galaxy-header", "stats-card", "tech-stack", "projects-constellation",
+                                     "terminal"]
 
 
 def test_each_plate_draws_its_own_data(config):

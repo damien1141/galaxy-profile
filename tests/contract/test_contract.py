@@ -26,6 +26,7 @@ BUDGETS = {
     "stats-card": (48_000, 80),
     "tech-stack": (48_000, 80),
     "projects-constellation": (48_000, 80),
+    "terminal": (48_000, 80),
 }
 
 

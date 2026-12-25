@@ -197,6 +197,27 @@ def _fallback(x: float, y: float, text: str, size: float, fill: str, style: str,
             f'{_FALLBACK_WEIGHT.get(style, "")}{italic} fill="{fill}"{anchor_attr}{attrs}>{esc(text)}</text>')
 
 
+def split_line(ts: "Typesetter", x: float, y: float, text: str, size: float, fill: str, style: str,
+               accent_char: str, accent_fill: str, anchor: str = "start", attrs: str = "",
+               halo=None) -> str:
+    """One string drawn as up to three runs: what precedes and follows `accent_char` in `fill`,
+    the character itself in `accent_fill`. Without the character it is a single plain run.
+
+    For operators that carry meaning — the ">" of a tagline, drawn in the colour of the stars
+    pushed this month. Run offsets come from measure(), so the three runs occupy exactly the
+    width of the whole string."""
+    idx = text.find(accent_char) if accent_char else -1
+    if idx < 0 or not accent_fill:
+        return ts.line(x, y, text, size, fill, style, anchor=anchor, attrs=attrs, halo=halo)
+    left, mid, right = text[:idx], accent_char, text[idx + 1:]
+    total = measure(text, size, style)
+    origin = x - (total if anchor == "end" else total / 2 if anchor == "middle" else 0)
+    off_l, off_m = measure(left, size, style), measure(mid, size, style)
+    return (ts.line(origin, y, left, size, fill, style, attrs=attrs, halo=halo)
+            + ts.line(origin + off_l, y, mid, size, accent_fill, style, attrs=attrs, halo=halo)
+            + ts.line(origin + off_l + off_m, y, right, size, fill, style, attrs=attrs, halo=halo))
+
+
 class Typesetter:
     """Sets text for one SVG and remembers which glyph outlines it used."""
 
